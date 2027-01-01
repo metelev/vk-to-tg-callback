@@ -4,8 +4,8 @@ import time
 from .telegram import AmbiguousSend, RetryableSend, TelegramError
 
 
-_VK_LINK_MARKUP_RE = re.compile(r"\\[([^\\[\\]]*\\|[^\\[\\]]*)\\]")
-_URL_RE = re.compile(r"(?i)(?:https?://|(?:www\\.)?vk\\.(?:com|ru)/)")
+_VK_LINK_MARKUP_RE = re.compile(r"\[([^\[\]]*\|[^\[\]]*)\]")
+_URL_RE = re.compile(r"(?i)(?:https?://|(?:www\.)?vk\.(?:com|ru)/)")
 
 
 log = logging.getLogger("vk_to_tg.worker")
@@ -30,12 +30,6 @@ def _clean_vk_link_markup(text: str) -> str:
 
 def _post_text(post: dict, notes: list[str]) -> str:
     text = _clean_vk_link_markup(post.get("text", "").strip())
-    parts = [part for part in [text, *notes] if part]
-    return "\n\n".join(parts)
-
-
-otes: list[str]) -> str:
-    text = post.get("text", "").strip()
     parts = [part for part in [text, *notes] if part]
     return "\n\n".join(parts)
 
