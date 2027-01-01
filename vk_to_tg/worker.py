@@ -1,12 +1,40 @@
 import logging
+import re
 import time
 from .telegram import AmbiguousSend, RetryableSend, TelegramError
+
+
+_VK_LINK_MARKUP_RE = re.compile(r"\\[([^\\[\\]]*\\|[^\\[\\]]*)\\]")
+_URL_RE = re.compile(r"(?i)(?:https?://|(?:www\\.)?vk\\.(?:com|ru)/)")
 
 
 log = logging.getLogger("vk_to_tg.worker")
 
 
+def _clean_vk_link_markup(text: str) -> str:
+    """Turn VK's [target|label] text markup into readable plain text.
+
+    VK can return a location link with the same URL in multiple fields, for
+    example [#alias|vk.ru/wall-1_2|vk.ru/wall-1_2]. Telegram receives plain
+    text here, so forwarding the brackets exposes the internal markup.
+    """
+    def replace(match: re.Match[str]) -> str:
+        parts = [part.strip() for part in match.group(1).split("|") if part.strip()]
+        if not parts:
+            return ""
+        urls = [part for part in parts if _URL_RE.search(part)]
+        return urls[-1] if urls else parts[-1]
+
+    return _VK_LINK_MARKUP_RE.sub(replace, text)
+
+
 def _post_text(post: dict, notes: list[str]) -> str:
+    text = _clean_vk_link_markup(post.get("text", "").strip())
+    parts = [part for part in [text, *notes] if part]
+    return "\n\n".join(parts)
+
+
+otes: list[str]) -> str:
     text = post.get("text", "").strip()
     parts = [part for part in [text, *notes] if part]
     return "\n\n".join(parts)
