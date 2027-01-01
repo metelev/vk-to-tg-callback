@@ -159,6 +159,15 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaises(TelegramError):
             telegram.publish("caption", [{"type": "photo", "url": "x"}] * 11)
 
+    def test_vk_inline_link_markup_becomes_one_clean_url(self):
+        from vk_to_tg.worker import _post_text
+
+        text = "[#alias|vk.ru/wall-157689028_35271|vk.ru/wall-157689028_35271]"
+        self.assertEqual(
+            _post_text({"text": text}, []),
+            "vk.ru/wall-157689028_35271",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
